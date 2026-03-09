@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MuseVault</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: rgba(16, 20, 24, 0.88);
+      --bg-secondary: rgba(12, 14, 20, 0.94);
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(0, 220, 255, 0.08);
+      --glass-hover: rgba(0, 220, 255, 0.06);
+      --text-primary: #e8f4f8;
+      --text-secondary: #7eb8c9;
+      --text-muted: #4a7a8a;
+      --accent: #00dce5;
+      --accent-glow: rgba(0, 220, 229, 0.35);
+      --accent-soft: rgba(255, 140, 50, 0.6);
+      --orange: #ff8c32;
+      --orange-glow: rgba(255, 140, 50, 0.3);
+      --danger: #ff4466;
+      --danger-soft: rgba(255, 68, 102, 0.12);
+      --success: #34d399;
+      --tag-prompt: #ff9f43;
+      --tag-lyrics: #00dce5;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: transparent;
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Title bar drag region */
+    .titlebar {
+      -webkit-app-region: drag;
+      height: 52px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+    }
+
+    .titlebar * { -webkit-app-region: no-drag; }
+
+    /* Layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 28px 28px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(145deg, #1a2a30, #0d1a1e);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: 1px solid rgba(0, 220, 229, 0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* Top bar actions */
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Search */
+    .search-wrapper { position: relative; }
+
+    .search-input {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 9px 14px 9px 36px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      width: 240px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 220, 229, 0.15);
+      width: 300px;
+    }
+
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius);
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .btn-glass:hover { background: var(--glass-hover); }
+
+    .btn-glass.active {
+      background: var(--accent-soft);
+      border-color: rgba(255, 140, 50, 0.3);
+      color: var(--orange);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid transparent;
+    }
+
+    .btn-danger:hover { border-color: rgba(255, 68, 102, 0.3); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* Tags */
+    .tag-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .tag-prompt { background: rgba(255, 159, 67, 0.14); color: var(--tag-prompt); }
+    .tag-lyrics { background: rgba(0, 220, 229, 0.14); color: var(--tag-lyrics); }
+    .tag-custom { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+    .tag-removable { cursor: pointer; }
+    .tag-removable:hover { opacity: 0.7; }
+
+    /* Card grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      background: var(--glass-hover);
+      border-color: rgba(0, 220, 229, 0.15);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3), 0 0 20px rgba(0, 220, 229, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+      flex: 1;
+      margin-right: 8px;
+    }
+
+    .card-preview {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-date { font-size: 10px; color: var(--text-muted); }
+    .card-tags { display: flex; gap: 4px; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 44px; margin-bottom: 14px; opacity: 0.5; }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p { font-size: 13px; max-width: 360px; margin: 0 auto; }
+
+    .empty-state .shortcut-hint {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.2s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-overlay.active .modal { transform: translateY(0) scale(1); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+
+    .modal-close {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 16px;
+    }
+
+    .modal-close:hover { background: var(--glass-hover); color: var(--text-primary); }
+
+    /* Form */
+    .form-group { margin-bottom: 18px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+      user-select: text;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder { color: var(--text-muted); }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.7;
+      user-select: text;
+    }
+
+    .form-textarea.tall { min-height: 280px; }
+
+    .form-select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238888a0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .form-select option { background: var(--bg-secondary); }
+
+    .form-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .form-tag-input {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      min-width: 80px;
+      flex: 1;
+      padding: 3px 0;
+      user-select: text;
+    }
+
+    .form-tag-input::placeholder { color: var(--text-muted); }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    /* View modal */
+    .view-content {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: var(--glass-bg);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      user-select: text;
+    }
+
+    .view-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: var(--text-primary);
+      z-index: 200;
+      transform: translateY(16px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Confirm dialog */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .confirm-overlay.active { opacity: 1; pointer-events: all; }
+
+    .confirm-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .confirm-box p { margin-bottom: 18px; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 8px; justify-content: center; }
+
+    /* Auto-preview */
+    .auto-preview {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+
+    .auto-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .auto-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Lyrics structure analysis panel */
+    .structure-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .structure-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .structure-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .structure-summary {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .structure-sections {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .structure-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid;
+      transition: var(--transition);
+    }
+
+    .structure-chip.standard {
+      background: rgba(52, 211, 153, 0.06);
+      border-color: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+    }
+
+    .structure-chip.nonstandard {
+      background: rgba(255, 140, 50, 0.06);
+      border-color: rgba(255, 140, 50, 0.15);
+      color: var(--orange);
+    }
+
+    .chip-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .standard .chip-dot { background: #34d399; }
+    .nonstandard .chip-dot { background: var(--orange); }
+
+    .chip-name { font-weight: 600; }
+    .chip-bars { opacity: 0.75; font-size: 10px; }
+
+    /* Structured lyrics in view modal */
+    .lyrics-section-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      margin: 10px 0 2px 0;
+    }
+
+    .lyrics-section-row:first-child { margin-top: 0; }
+
+    .lyrics-section-name {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .lyrics-section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--glass-border);
+    }
+
+    .lyrics-section-count {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .lyrics-section-count.standard {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .lyrics-section-count.nonstandard {
+      color: var(--orange);
+      background: rgba(255, 140, 50, 0.08);
+    }
+
+    .lyrics-bar {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      font-size: 13px;
+    }
+
+    .lyrics-blank { height: 8px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+  </style>
+</head>
+<body>
+
+<!-- Draggable title bar -->
+<div class="titlebar"></div>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Turntable base -->
+        <rect x="2" y="4" width="24" height="20" rx="3" fill="#1a2832" stroke="#2a4550" stroke-width="0.6"/>
+        <!-- Platter ring -->
+        <circle cx="12" cy="14" r="8" fill="#0f1a1e" stroke="#3a5560" stroke-width="0.5"/>
+        <!-- Record vinyl grooves -->
+        <circle cx="12" cy="14" r="7" fill="none" stroke="rgba(0,220,229,0.08)" stroke-width="0.3"/>
+        <circle cx="12" cy="14" r="6" fill="none" stroke="rgba(255,140,50,0.06)" stroke-width="0.3"/>
+        <circle cx="12" cy="14" r="5" fill="none" stroke="rgba(0,220,229,0.1)" stroke-width="0.3"/>
+        <circle cx="12" cy="14" r="4" fill="none" stroke="rgba(255,140,50,0.08)" stroke-width="0.3"/>
+        <circle cx="12" cy="14" r="3" fill="none" stroke="rgba(0,220,229,0.12)" stroke-width="0.3"/>
+        <!-- Record label -->
+        <circle cx="12" cy="14" r="2" fill="#1a2a35"/>
+        <circle cx="12" cy="14" r="1.8" fill="url(#labelGrad)"/>
+        <!-- Spindle -->
+        <circle cx="12" cy="14" r="0.6" fill="#555" stroke="#777" stroke-width="0.3"/>
+        <!-- Tonearm pivot -->
+        <circle cx="22" cy="7" r="1.2" fill="#3a3a3a" stroke="#555" stroke-width="0.4"/>
+        <!-- Tonearm -->
+        <line x1="22" y1="7" x2="16" y2="11.5" stroke="#888" stroke-width="0.9" stroke-linecap="round"/>
+        <line x1="16" y1="11.5" x2="14.5" y2="12.8" stroke="#aaa" stroke-width="0.6" stroke-linecap="round"/>
+        <!-- Cartridge/Stylus -->
+        <rect x="14" y="12.4" width="1.5" height="0.9" rx="0.3" fill="#666" transform="rotate(-35 14.5 12.8)"/>
+        <!-- LED indicator -->
+        <circle cx="23" cy="21" r="0.7" fill="#00dce5" opacity="0.9"/>
+        <circle cx="23" cy="21" r="1.4" fill="#00dce5" opacity="0.15"/>
+        <!-- Speed button -->
+        <rect x="20" y="19.5" width="1.5" height="1" rx="0.3" fill="#2a3a40" stroke="#4a5a60" stroke-width="0.3"/>
+        <defs>
+          <radialGradient id="labelGrad" cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0%" stop-color="#ff9f43"/>
+            <stop offset="100%" stop-color="#e67e22"/>
+          </radialGradient>
+        </defs>
+      </svg></div>
+      <div>
+        <h1>MuseVault</h1>
+        <span>Prompts & Lyrics</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search..." autocomplete="off">
+      </div>
+      <button class="btn btn-primary" onclick="openCreateModal('prompt')">+ Prompt</button>
+      <button class="btn btn-glass" onclick="openCreateModal('lyrics')">+ Lyrics</button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="btn btn-glass btn-sm active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button class="btn btn-glass btn-sm" data-filter="prompt" onclick="setFilter('prompt', this)">Prompts</button>
+    <button class="btn btn-glass btn-sm" data-filter="lyrics" onclick="setFilter('lyrics', this)">Lyrics</button>
+    <span class="filter-count" id="filterCount"></span>
+  </div>
+
+  <!-- Tag filter bar -->
+  <div class="tag-list" id="activeTagFilters"></div>
+
+  <!-- Card Grid -->
+  <div class="card-grid" id="cardGrid"></div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="icon">🎛</div>
+    <h3>No entries yet</h3>
+    <p>Add your first prompt or lyrics to get started.</p>
+    <div class="shortcut-hint">
+      <kbd class="kbd">⌘N</kbd> New Prompt &nbsp;&nbsp; <kbd class="kbd">⌘⇧N</kbd> New Lyrics
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="formTitle">New Prompt</h2>
+      <button class="modal-close" onclick="tryCloseFormModal()">&times;</button>
+    </div>
+    <form id="entryForm">
+      <input type="hidden" id="entryId">
+      <input type="hidden" id="entryType" value="prompt">
+      <!-- Prompt mode: just the textarea -->
+      <div id="promptModeFields">
+        <div class="form-group">
+          <label class="form-label">Paste your prompt</label>
+          <textarea class="form-textarea" id="entryContent" placeholder="Paste your style prompt here... title and tags will be generated automatically."></textarea>
+        </div>
+        <div class="auto-preview" id="autoPreview" style="display:none;">
+          <div class="form-label" style="margin-bottom:8px;">Auto-generated</div>
+          <div class="auto-title" id="autoTitle"></div>
+          <div class="auto-tags" id="autoTags"></div>
+        </div>
+      </div>
+      <!-- Lyrics mode: title + content + manual tags -->
+      <div id="lyricsModeFields" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Song Title</label>
+          <input type="text" class="form-input" id="entryTitle" placeholder="e.g. Summer Nights, Midnight Drive...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lyrics</label>
+          <textarea class="form-textarea tall" id="lyricsContent" placeholder="Enter your song lyrics..."></textarea>
+        </div>
+        <!-- Structure analysis (auto-populated from [Section] tags) -->
+        <div class="structure-panel" id="structurePanel" style="display:none;">
+          <div class="structure-header">
+            <span class="structure-label">Structure</span>
+            <span class="structure-summary" id="structureSummary"></span>
+          </div>
+          <div class="structure-sections" id="structureSections"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags <span style="color:var(--text-muted);font-weight:400">(Enter to add)</span></label>
+          <div class="form-input" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;min-height:40px;cursor:text" onclick="document.getElementById('tagInput').focus()">
+            <div class="form-tags" id="formTags"></div>
+            <input type="text" class="form-tag-input" id="tagInput" placeholder="genre, mood..." onkeydown="handleTagKey(event)">
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-glass" onclick="tryCloseFormModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveEntry()">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="viewTitle"></h2>
+      <button class="modal-close" onclick="closeModal('viewModal')">&times;</button>
+    </div>
+    <div class="view-meta" id="viewMeta"></div>
+    <div class="view-content" id="viewContent"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger btn-sm" id="deleteBtn" onclick="confirmDelete()">Delete</button>
+      <button class="btn btn-glass" onclick="closeModal('viewModal')">Close</button>
+      <button class="btn btn-glass btn-sm" id="copyBtn" onclick="copyContent()">Copy</button>
+      <button class="btn btn-primary" id="editBtn" onclick="editCurrent()">Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p>Delete this entry? This can't be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-glass btn-sm" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteEntry()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Unsaved Changes Confirm -->
+<div class="confirm-overlay" id="unsavedOverlay">
+  <div class="confirm-box">
+    <p>You have unsaved changes. Discard them?</p>
+    <div class="confirm-actions">
+      <button class="btn btn-glass btn-sm" onclick="closeUnsavedConfirm()">Keep Editing</button>
+      <button class="btn btn-danger btn-sm" onclick="discardAndClose()">Discard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- Data Layer (file-based via Electron IPC) ----
+  let entries = [];
+
+  async function loadEntries() {
+    if (window.vault) {
+      entries = await window.vault.loadEntries();
+    } else {
+      // Fallback to localStorage for browser testing
+      try { entries = JSON.parse(localStorage.getItem('musevault_entries')) || []; } catch { entries = []; }
+    }
+  }
+
+  async function persistEntries() {
+    try {
+      if (window.vault) {
+        const result = await window.vault.saveEntries(entries);
+        if (!result) console.error('persistEntries: save returned false');
+      } else {
+        localStorage.setItem('musevault_entries', JSON.stringify(entries));
+      }
+    } catch (err) {
+      console.error('persistEntries error:', err);
+    }
+  }
+
+  // ---- State ----
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let currentTagFilters = [];
+  let currentViewId = null;
+  let formTags = [];
+
+  // ---- Rendering ----
+  function render() {
+    let filtered = [...entries];
+
+    if (currentFilter !== 'all') {
+      filtered = filtered.filter(e => e.type === currentFilter);
+    }
+
+    if (currentTagFilters.length > 0) {
+      filtered = filtered.filter(e =>
+        currentTagFilters.every(tag => (e.tags || []).includes(tag))
+      );
+    }
+
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      filtered = filtered.filter(e =>
+        e.title.toLowerCase().includes(q) ||
+        e.content.toLowerCase().includes(q) ||
+        (e.tags || []).some(t => t.toLowerCase().includes(q))
+      );
+    }
+
+    filtered.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+
+    const grid = document.getElementById('cardGrid');
+    const empty = document.getElementById('emptyState');
+    const count = document.getElementById('filterCount');
+
+    count.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      if (currentSearch) {
+        empty.querySelector('h3').textContent = 'No results';
+        empty.querySelector('p').textContent = `Nothing matched "${currentSearch}"`;
+      } else {
+        empty.querySelector('h3').textContent = 'No entries yet';
+        empty.querySelector('p').textContent = 'Add your first prompt or lyrics to get started.';
+      }
+      return;
+    }
+
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(e => `
+      <div class="card" onclick="viewEntry('${e.id}')">
+        <div class="card-header">
+          <div class="card-title">${esc(e.title)}</div>
+          <span class="tag tag-${e.type}">${e.type}</span>
+        </div>
+        <div class="card-preview">${esc(e.content)}</div>
+        <div class="card-footer">
+          <span class="card-date">${formatDate(e.updatedAt || e.createdAt)}</span>
+          <div class="card-tags">
+            ${(e.tags || []).slice(0, 3).map(t => `<span class="tag tag-custom" onclick="event.stopPropagation();addTagFilter('${esc(t)}')">${esc(t)}</span>`).join('')}
+            ${(e.tags || []).length > 3 ? `<span class="tag tag-custom">+${e.tags.length - 3}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    const tagBar = document.getElementById('activeTagFilters');
+    tagBar.innerHTML = currentTagFilters.length > 0
+      ? currentTagFilters.map(t => `<span class="tag tag-custom tag-removable" onclick="removeTagFilter('${esc(t)}')">${esc(t)} ×</span>`).join('')
+      : '';
+  }
+
+  // ---- Filters ----
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function addTagFilter(tag) {
+    if (!currentTagFilters.includes(tag)) {
+      currentTagFilters.push(tag);
+      render();
+    }
+  }
+
+  function removeTagFilter(tag) {
+    currentTagFilters = currentTagFilters.filter(t => t !== tag);
+    render();
+  }
+
+  // ---- Search ----
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    currentSearch = e.target.value.trim();
+    render();
+  });
+
+  // ---- Auto-generate title & tags from prompt text ----
+  const MUSIC_KEYWORDS = {
+    // Genres
+    'lo-fi': 'lo-fi', 'lofi': 'lo-fi', 'hip hop': 'hip-hop', 'hip-hop': 'hip-hop', 'hiphop': 'hip-hop',
+    'trap': 'trap', 'r&b': 'r&b', 'rnb': 'r&b', 'pop': 'pop', 'rock': 'rock',
+    'jazz': 'jazz', 'soul': 'soul', 'funk': 'funk', 'blues': 'blues', 'country': 'country',
+    'reggae': 'reggae', 'reggaeton': 'reggaeton', 'edm': 'edm', 'electronic': 'electronic',
+    'house': 'house', 'techno': 'techno', 'dubstep': 'dubstep', 'drum and bass': 'dnb', 'dnb': 'dnb',
+    'ambient': 'ambient', 'classical': 'classical', 'orchestral': 'orchestral', 'cinematic': 'cinematic',
+    'folk': 'folk', 'acoustic': 'acoustic', 'indie': 'indie', 'punk': 'punk', 'metal': 'metal',
+    'grunge': 'grunge', 'alternative': 'alternative', 'disco': 'disco', 'gospel': 'gospel',
+    'latin': 'latin', 'afrobeat': 'afrobeat', 'afrobeats': 'afrobeats', 'k-pop': 'k-pop', 'kpop': 'k-pop',
+    'dancehall': 'dancehall', 'drill': 'drill', 'boom bap': 'boom-bap', 'boom-bap': 'boom-bap',
+    'phonk': 'phonk', 'synthwave': 'synthwave', 'retrowave': 'retrowave', 'vaporwave': 'vaporwave',
+    'chillwave': 'chillwave', 'shoegaze': 'shoegaze', 'post-punk': 'post-punk', 'new wave': 'new-wave',
+    'neo-soul': 'neo-soul', 'neo soul': 'neo-soul', 'trip-hop': 'trip-hop', 'trip hop': 'trip-hop',
+    'garage': 'garage', 'grime': 'grime', 'uk drill': 'uk-drill',
+    // Moods/vibes
+    'chill': 'chill', 'dark': 'dark', 'dreamy': 'dreamy', 'upbeat': 'upbeat', 'mellow': 'mellow',
+    'melancholy': 'melancholy', 'emotional': 'emotional', 'aggressive': 'aggressive', 'energetic': 'energetic',
+    'romantic': 'romantic', 'nostalgic': 'nostalgic', 'ethereal': 'ethereal', 'hypnotic': 'hypnotic',
+    'groovy': 'groovy', 'smooth': 'smooth', 'hard': 'hard', 'soft': 'soft', 'epic': 'epic',
+    'moody': 'moody', 'haunting': 'haunting', 'warm': 'warm', 'bright': 'bright',
+    'soulful': 'soulful', 'funky': 'funky', 'bouncy': 'bouncy', 'psychedelic': 'psychedelic',
+    'atmospheric': 'atmospheric', 'minimalist': 'minimalist', 'lush': 'lush', 'gritty': 'gritty',
+    'raw': 'raw', 'polished': 'polished', 'vintage': 'vintage', 'retro': 'retro', 'futuristic': 'futuristic',
+    'uplifting': 'uplifting', 'sad': 'sad', 'happy': 'happy', 'angry': 'angry', 'peaceful': 'peaceful',
+    'intense': 'intense', 'laid-back': 'laid-back', 'laid back': 'laid-back',
+    // Instruments/elements
+    'piano': 'piano', 'guitar': 'guitar', 'synth': 'synth', 'bass': 'bass', 'drums': 'drums',
+    'strings': 'strings', 'violin': 'violin', 'saxophone': 'saxophone', 'sax': 'sax',
+    'trumpet': 'trumpet', 'flute': 'flute', 'organ': 'organ', 'keys': 'keys',
+    '808': '808', '808s': '808', 'hi-hats': 'hi-hats', 'hi hats': 'hi-hats',
+    'sample': 'sample', 'vocal': 'vocal', 'vocals': 'vocals', 'falsetto': 'falsetto',
+    'auto-tune': 'auto-tune', 'autotune': 'auto-tune',
+    // Tempo/feel
+    'slow': 'slow', 'fast': 'fast', 'mid-tempo': 'mid-tempo', 'uptempo': 'uptempo',
+    'bpm': 'bpm',
+    // Production
+    'reverb': 'reverb', 'delay': 'delay', 'distortion': 'distortion', 'saturated': 'saturated',
+    'compressed': 'compressed', 'crisp': 'crisp', 'punchy': 'punchy', 'airy': 'airy',
+    'analog': 'analog', 'digital': 'digital', 'vinyl': 'vinyl', 'tape': 'tape',
+  };
+
+  function autoGenerateFromPrompt(text) {
+    if (!text.trim()) return { title: '', tags: [] };
+
+    const lower = text.toLowerCase();
+
+    // Extract tags by matching keywords
+    const foundTags = new Set();
+    // Sort keywords by length (longest first) to match multi-word phrases before single words
+    const sortedKeys = Object.keys(MUSIC_KEYWORDS).sort((a, b) => b.length - a.length);
+    for (const keyword of sortedKeys) {
+      // Word boundary match
+      const re = new RegExp('(?:^|[\\s,;.!?/\\-_()\\[\\]])' + keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[\\s,;.!?/\\-_()\\[\\]])', 'i');
+      if (re.test(' ' + lower + ' ')) {
+        foundTags.add(MUSIC_KEYWORDS[keyword]);
+      }
+    }
+
+    // Generate title: pick first 2-4 most descriptive tags, capitalize
+    const tagArr = [...foundTags];
+    let title = '';
+    if (tagArr.length >= 2) {
+      // Prefer: genre + mood combo for title
+      const genres = tagArr.filter(t => isGenre(t));
+      const moods = tagArr.filter(t => isMood(t));
+      const titleParts = [];
+      if (moods.length > 0) titleParts.push(moods[0]);
+      if (genres.length > 0) titleParts.push(genres[0]);
+      if (titleParts.length < 2 && tagArr.length >= 2) {
+        for (const t of tagArr) {
+          if (!titleParts.includes(t)) { titleParts.push(t); break; }
+        }
+      }
+      title = titleParts.map(t => capitalize(t)).join(' ');
+    } else if (tagArr.length === 1) {
+      title = capitalize(tagArr[0]);
+    } else {
+      // Fallback: first few meaningful words
+      const words = text.trim().split(/[\s,]+/).filter(w => w.length > 2).slice(0, 4);
+      title = words.map(w => capitalize(w)).join(' ');
+    }
+
+    // Cap at reasonable length
+    if (title.length > 40) title = title.slice(0, 40).trim();
+
+    return { title, tags: tagArr.slice(0, 8) };
+  }
+
+  function isGenre(tag) {
+    const genres = ['lo-fi','hip-hop','trap','r&b','pop','rock','jazz','soul','funk','blues',
+      'country','reggae','reggaeton','edm','electronic','house','techno','dubstep','dnb',
+      'ambient','classical','orchestral','cinematic','folk','acoustic','indie','punk','metal',
+      'grunge','alternative','disco','gospel','latin','afrobeat','afrobeats','k-pop','dancehall',
+      'drill','boom-bap','phonk','synthwave','retrowave','vaporwave','chillwave','shoegaze',
+      'post-punk','new-wave','neo-soul','trip-hop','garage','grime','uk-drill'];
+    return genres.includes(tag);
+  }
+
+  function isMood(tag) {
+    const moods = ['chill','dark','dreamy','upbeat','mellow','melancholy','emotional','aggressive',
+      'energetic','romantic','nostalgic','ethereal','hypnotic','groovy','smooth','hard','soft',
+      'epic','moody','haunting','warm','bright','soulful','funky','bouncy','psychedelic',
+      'atmospheric','minimalist','lush','gritty','raw','polished','vintage','retro','futuristic',
+      'uplifting','sad','happy','angry','peaceful','intense','laid-back'];
+    return moods.includes(tag);
+  }
+
+  function capitalize(str) {
+    return str.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
+  }
+
+  // Live preview as user types prompt
+  let autoDebounce = null;
+  function onPromptInput() {
+    clearTimeout(autoDebounce);
+    autoDebounce = setTimeout(() => {
+      const text = document.getElementById('entryContent').value;
+      const { title, tags } = autoGenerateFromPrompt(text);
+      const preview = document.getElementById('autoPreview');
+      if (title || tags.length > 0) {
+        preview.style.display = 'block';
+        document.getElementById('autoTitle').textContent = title || 'Untitled';
+        document.getElementById('autoTags').innerHTML = tags.map(t =>
+          `<span class="tag tag-custom">${esc(t)}</span>`
+        ).join('');
+      } else {
+        preview.style.display = 'none';
+      }
+    }, 200);
+  }
+
+  // ---- Create / Edit ----
+  let currentMode = 'prompt'; // 'prompt' or 'lyrics'
+
+  function openCreateModal(type) {
+    currentMode = type;
+    document.getElementById('entryId').value = '';
+    document.getElementById('entryType').value = type;
+    document.getElementById('entryContent').value = '';
+    document.getElementById('autoPreview').style.display = 'none';
+    document.getElementById('formTitle').textContent = type === 'prompt' ? 'New Prompt' : 'New Lyrics';
+    formTags = [];
+    renderFormTags();
+    showModeFields(type);
+    openModal('formModal');
+
+    if (type === 'prompt') {
+      setTimeout(() => document.getElementById('entryContent').focus(), 150);
+    } else {
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('lyricsContent').value = '';
+      document.getElementById('structurePanel').style.display = 'none';
+      setTimeout(() => document.getElementById('entryTitle').focus(), 150);
+    }
+  }
+
+  function showModeFields(type) {
+    document.getElementById('promptModeFields').style.display = type === 'prompt' ? 'block' : 'none';
+    document.getElementById('lyricsModeFields').style.display = type === 'lyrics' ? 'block' : 'none';
+  }
+
+  // Attach live auto-generate to prompt textarea
+  document.getElementById('entryContent').addEventListener('input', onPromptInput);
+
+  // Attach live structure analysis to lyrics textarea
+  let structureDebounce = null;
+  document.getElementById('lyricsContent').addEventListener('input', () => {
+    clearTimeout(structureDebounce);
+    structureDebounce = setTimeout(updateStructurePanel, 200);
+  });
+
+  // ---- Lyrics Structure Analysis ----
+  const STANDARD_BARS = [2, 4, 8, 12, 16, 24, 32];
+
+  function parseLyricsStructure(text) {
+    if (!text || !text.trim()) return { sections: [], totalBars: 0 };
+    const lines = text.split('\n');
+    const sections = [];
+    let cur = null;
+    let bars = 0;
+    for (const line of lines) {
+      const t = line.trim();
+      const m = t.match(/^\[([^\]]+)\]$/);
+      if (m) {
+        if (cur) { cur.bars = bars; cur.standard = STANDARD_BARS.includes(bars); sections.push(cur); }
+        cur = { name: m[1].trim(), bars: 0, standard: false };
+        bars = 0;
+      } else if (t.length > 0 && cur) {
+        bars++;
+      }
+    }
+    if (cur) { cur.bars = bars; cur.standard = STANDARD_BARS.includes(bars); sections.push(cur); }
+    return { sections, totalBars: sections.reduce((s, x) => s + x.bars, 0) };
+  }
+
+  function updateStructurePanel() {
+    const text = document.getElementById('lyricsContent').value;
+    const panel = document.getElementById('structurePanel');
+    const { sections, totalBars } = parseLyricsStructure(text);
+    if (sections.length === 0) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    document.getElementById('structureSummary').textContent =
+      `${sections.length} section${sections.length !== 1 ? 's' : ''} · ${totalBars} bars`;
+    document.getElementById('structureSections').innerHTML = sections.map(s => {
+      const cls = s.standard ? 'standard' : 'nonstandard';
+      return `<div class="structure-chip ${cls}"><span class="chip-dot"></span><span class="chip-name">${esc(s.name)}</span><span class="chip-bars">${s.bars}</span></div>`;
+    }).join('');
+  }
+
+  function renderStructuredLyrics(content) {
+    const { sections } = parseLyricsStructure(content);
+    if (sections.length === 0) return esc(content);
+    const lines = content.split('\n');
+    let html = '';
+    let si = -1;
+    for (const line of lines) {
+      const t = line.trim();
+      const m = t.match(/^\[([^\]]+)\]$/);
+      if (m) {
+        si++;
+        const s = sections[si];
+        const cls = s && s.standard ? 'standard' : 'nonstandard';
+        html += `<div class="lyrics-section-row"><span class="lyrics-section-name">[${esc(s ? s.name : m[1])}]</span><span class="lyrics-section-line"></span><span class="lyrics-section-count ${cls}">${s ? s.bars : '?'} bars</span></div>`;
+      } else if (t.length > 0) {
+        html += `<div class="lyrics-bar">${esc(line)}</div>`;
+      } else {
+        html += `<div class="lyrics-blank"></div>`;
+      }
+    }
+    return html;
+  }
+
+  async function saveEntry() {
+    try {
+      const id = document.getElementById('entryId').value;
+      const type = document.getElementById('entryType').value;
+
+      let data;
+      if (type === 'prompt') {
+        const content = document.getElementById('entryContent').value.trim();
+        if (!content) { toast('Please enter a prompt'); return; }
+        const { title, tags } = autoGenerateFromPrompt(content);
+        data = {
+          type: 'prompt',
+          title: title || 'Untitled Prompt',
+          content,
+          tags,
+        };
+      } else {
+        const title = document.getElementById('entryTitle').value.trim();
+        const content = document.getElementById('lyricsContent').value.trim();
+        if (!content) { toast('Please enter lyrics'); return; }
+        data = {
+          type: 'lyrics',
+          title: title || 'Untitled Song',
+          content,
+          tags: [...formTags],
+        };
+      }
+
+      if (id) {
+        const idx = entries.findIndex(entry => entry.id === id);
+        if (idx !== -1) {
+          entries[idx] = { ...entries[idx], ...data, updatedAt: Date.now() };
+        }
+        toast('Entry updated');
+      } else {
+        entries.push({
+          id: crypto.randomUUID(),
+          ...data,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        toast('Entry saved');
+      }
+
+      await persistEntries();
+      closeModal('formModal');
+      render();
+    } catch (err) {
+      console.error('saveEntry error:', err);
+      toast('Save failed — see console');
+    }
+  }
+
+  // ---- Tags ----
+  function handleTagKey(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = e.target.value.trim().toLowerCase();
+      if (val && !formTags.includes(val)) {
+        formTags.push(val);
+        renderFormTags();
+      }
+      e.target.value = '';
+    }
+  }
+
+  function renderFormTags() {
+    document.getElementById('formTags').innerHTML = formTags.map((t, i) =>
+      `<span class="tag tag-custom tag-removable" onclick="removeFormTag(${i})">${esc(t)} ×</span>`
+    ).join('');
+  }
+
+  function removeFormTag(i) {
+    formTags.splice(i, 1);
+    renderFormTags();
+  }
+
+  // ---- View ----
+  function viewEntry(id) {
+    const entry = entries.find(e => e.id === id);
+    if (!entry) return;
+    currentViewId = id;
+    document.getElementById('viewTitle').textContent = entry.title;
+
+    // Structured lyrics view with section tags + bar counts
+    if (entry.type === 'lyrics') {
+      const { sections, totalBars } = parseLyricsStructure(entry.content);
+      if (sections.length > 0) {
+        document.getElementById('viewContent').innerHTML = renderStructuredLyrics(entry.content);
+      } else {
+        document.getElementById('viewContent').textContent = entry.content;
+      }
+      const structInfo = sections.length > 0
+        ? `<span style="color:var(--text-muted);font-size:11px">${sections.length} sections · ${totalBars} bars</span>`
+        : '';
+      document.getElementById('viewMeta').innerHTML = `
+        <span class="tag tag-${entry.type}">${entry.type}</span>
+        ${(entry.tags || []).map(t => `<span class="tag tag-custom">${esc(t)}</span>`).join('')}
+        ${structInfo}
+        <span style="color:var(--text-muted);font-size:11px;margin-left:auto">${formatDate(entry.updatedAt || entry.createdAt)}</span>
+      `;
+    } else {
+      document.getElementById('viewContent').textContent = entry.content;
+      document.getElementById('viewMeta').innerHTML = `
+        <span class="tag tag-${entry.type}">${entry.type}</span>
+        ${(entry.tags || []).map(t => `<span class="tag tag-custom">${esc(t)}</span>`).join('')}
+        <span style="color:var(--text-muted);font-size:11px;margin-left:auto">${formatDate(entry.updatedAt || entry.createdAt)}</span>
+      `;
+    }
+    openModal('viewModal');
+  }
+
+  function editCurrent() {
+    const entry = entries.find(e => e.id === currentViewId);
+    if (!entry) return;
+    closeModal('viewModal');
+    setTimeout(() => {
+      currentMode = entry.type;
+      document.getElementById('entryId').value = entry.id;
+      document.getElementById('entryType').value = entry.type;
+      document.getElementById('formTitle').textContent = 'Edit Entry';
+      showModeFields(entry.type);
+
+      if (entry.type === 'prompt') {
+        document.getElementById('entryContent').value = entry.content;
+        onPromptInput(); // trigger auto-preview
+      } else {
+        document.getElementById('entryTitle').value = entry.title;
+        document.getElementById('lyricsContent').value = entry.content;
+        formTags = [...(entry.tags || [])];
+        renderFormTags();
+        updateStructurePanel();
+      }
+      openModal('formModal');
+    }, 250);
+  }
+
+  function copyContent() {
+    const entry = entries.find(e => e.id === currentViewId);
+    if (!entry) return;
+    navigator.clipboard.writeText(entry.content).then(() => toast('Copied to clipboard'));
+  }
+
+  // ---- Delete ----
+  function confirmDelete() {
+    document.getElementById('confirmOverlay').classList.add('active');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmOverlay').classList.remove('active');
+  }
+
+  async function deleteEntry() {
+    entries = entries.filter(e => e.id !== currentViewId);
+    await persistEntries();
+    closeConfirm();
+    closeModal('viewModal');
+    toast('Entry deleted');
+    render();
+  }
+
+  // ---- Export / Import ----
+  function exportData() {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `musevault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Data exported');
+  }
+
+  function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        if (!Array.isArray(imported)) throw new Error('Invalid format');
+        entries = imported;
+        await persistEntries();
+        render();
+        toast(`Imported ${imported.length} entries`);
+      } catch {
+        toast('Import failed - invalid file');
+      }
+    };
+    input.click();
+  }
+
+  // ---- Modal helpers ----
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  // ---- Unsaved changes protection for formModal ----
+  function isFormDirty() {
+    const formModal = document.getElementById('formModal');
+    if (!formModal.classList.contains('active')) return false;
+    const type = document.getElementById('entryType').value;
+    if (type === 'prompt') {
+      return document.getElementById('entryContent').value.trim().length > 0;
+    } else {
+      return document.getElementById('entryTitle').value.trim().length > 0 ||
+             document.getElementById('lyricsContent').value.trim().length > 0 ||
+             formTags.length > 0;
+    }
+  }
+
+  function tryCloseFormModal() {
+    if (isFormDirty()) {
+      document.getElementById('unsavedOverlay').classList.add('active');
+    } else {
+      closeModal('formModal');
+    }
+  }
+
+  function closeUnsavedConfirm() {
+    document.getElementById('unsavedOverlay').classList.remove('active');
+  }
+
+  function discardAndClose() {
+    document.getElementById('unsavedOverlay').classList.remove('active');
+    closeModal('formModal');
+  }
+
+  // Overlay click: block for formModal if dirty, allow for others
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target !== overlay) return;
+      if (overlay.id === 'formModal') {
+        tryCloseFormModal();
+      } else {
+        overlay.classList.remove('active');
+      }
+    });
+  });
+
+  // Escape key: block for formModal if dirty
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      // If unsaved confirm is showing, close it (go back to editing)
+      const unsaved = document.getElementById('unsavedOverlay');
+      if (unsaved.classList.contains('active')) {
+        closeUnsavedConfirm();
+        return;
+      }
+      // If delete confirm is showing, close it
+      const confirm = document.getElementById('confirmOverlay');
+      if (confirm.classList.contains('active')) {
+        closeConfirm();
+        return;
+      }
+      // If form modal is open, check dirty state
+      const formModal = document.getElementById('formModal');
+      if (formModal.classList.contains('active')) {
+        tryCloseFormModal();
+        return;
+      }
+      // Otherwise close any other active modals
+      document.querySelectorAll('.modal-overlay.active').forEach(el => el.classList.remove('active'));
+    }
+  });
+
+  // ---- Menu actions from Electron ----
+  if (window.vault) {
+    window.vault.onMenuAction((action) => {
+      switch (action) {
+        case 'new-prompt': openCreateModal('prompt'); break;
+        case 'new-lyrics': openCreateModal('lyrics'); break;
+        case 'export': exportData(); break;
+        case 'import': importData(); break;
+      }
+    });
+  }
+
+  // ---- Toast ----
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // ---- Utilities ----
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function formatDate(ts) {
+    return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  // ---- Safety: also attach save via addEventListener ----
+  document.getElementById('saveBtn').addEventListener('click', () => saveEntry());
+
+  // Prevent form submit from reloading the page if somehow triggered
+  document.getElementById('entryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveEntry();
+  });
+
+  // ---- Init ----
+  (async () => {
+    await loadEntries();
+    render();
+  })();
+</script>
+
+</body>
+</html>

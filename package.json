@@ -1,0 +1,44 @@
+{
+  "name": "musevault",
+  "version": "1.0.0",
+  "description": "Store and organize your music prompts & song lyrics",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac",
+    "build-dmg": "electron-builder --mac dmg"
+  },
+  "author": "MuseVault",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.musevault.app",
+    "productName": "MuseVault",
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        "dmg"
+      ],
+      "icon": "icon.icns"
+    },
+    "dmg": {
+      "title": "MuseVault",
+      "contents": [
+        { "x": 130, "y": 220 },
+        { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
+      ]
+    },
+    "asarUnpack": [
+      "preload.js"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.icns"
+    ]
+  }
+}
